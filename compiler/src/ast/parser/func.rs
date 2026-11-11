@@ -44,7 +44,9 @@ impl Parser for Func {
         let generics: Vec<GenericArg> = match next_tok!(iter)? {
             (_, TokenKind::Symbol(Symbol::OpenParen)) => vec![],
             (_, TokenKind::Symbol(Symbol::Lt)) => {
-                parse_multi_tok(iter, GenericArg::parse, Symbol::Comma, Symbol::Gt)?
+                let generics = parse_multi_tok(iter, GenericArg::parse, Symbol::Comma, Symbol::Gt)?;
+                next_tok!(iter, TokenKind::Symbol(Symbol::OpenParen) => {})?;
+                generics
             }
             (at, _) => return AstError::unex(at),
         };
