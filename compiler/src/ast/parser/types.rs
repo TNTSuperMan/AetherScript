@@ -29,6 +29,7 @@ impl Parser for Type {
                     WordSymbol::None => PrimitiveType::None,
                     _ => return err(*at, "unknown type"),
                 };
+                iter.next();
                 Ok(Type::Primitive(pt))
             }
             TokenKind::Identifier(_)
