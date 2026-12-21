@@ -12,8 +12,8 @@ use crate::{
 };
 
 impl Parser for FuncArg {
-    fn parse(
-        iter: &mut std::iter::Peekable<std::vec::IntoIter<crate::lexer::Token>>,
+    fn parse<I: Iterator<Item = crate::lexer::Token>>(
+        iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
         let (at, tok) = next_tok!(iter)?;
         let (name, mutable): (IdentifierId, bool) = match tok {
@@ -35,8 +35,8 @@ impl Parser for FuncArg {
 }
 
 impl Parser for Func {
-    fn parse(
-        iter: &mut std::iter::Peekable<std::vec::IntoIter<crate::lexer::Token>>,
+    fn parse<I: Iterator<Item = crate::lexer::Token>>(
+        iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
         next_tok!(iter, TokenKind::WordSymbol(WordSymbol::Function) => {})?;
         let (_, name) = next_tok!(iter, TokenKind::Identifier(name) => name)?;

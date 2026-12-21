@@ -10,8 +10,8 @@ use crate::{
 };
 
 impl Parser for Type {
-    fn parse(
-        iter: &mut std::iter::Peekable<std::vec::IntoIter<crate::lexer::Token>>,
+    fn parse<I: Iterator<Item = Token>>(
+        iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
         let Token { at, kind } = iter.peek().ok_or_else(AstError::eof)?;
         match kind {
@@ -44,8 +44,8 @@ impl Parser for Type {
 }
 
 impl Parser for ImprimitiveType {
-    fn parse(
-        iter: &mut std::iter::Peekable<std::vec::IntoIter<crate::lexer::Token>>,
+    fn parse<I: Iterator<Item = Token>>(
+        iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
         let Token { at, kind } = iter.next().ok_or_else(AstError::eof)?;
         Ok(match kind {
@@ -74,8 +74,8 @@ impl Parser for ImprimitiveType {
 }
 
 impl Parser for GenericArg {
-    fn parse(
-        iter: &mut std::iter::Peekable<std::vec::IntoIter<crate::lexer::Token>>,
+    fn parse<I: Iterator<Item = Token>>(
+        iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
         let (_, name) = next_tok!(iter, TokenKind::Identifier(id) => id)?;
 

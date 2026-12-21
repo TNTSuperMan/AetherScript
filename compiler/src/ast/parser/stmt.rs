@@ -10,7 +10,9 @@ use crate::{
 };
 
 impl Parser for Block {
-    fn parse(iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>) -> Result<Self, AstError> {
+    fn parse<I: Iterator<Item = Token>>(
+        iter: &mut std::iter::Peekable<I>,
+    ) -> Result<Self, AstError> {
         next_tok!(iter, TokenKind::Symbol(Symbol::OpenBrace) => {})?;
         let mut stmts = vec![];
         loop {
@@ -29,7 +31,9 @@ impl Parser for Block {
 }
 
 impl Parser for Stmt {
-    fn parse(iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>) -> Result<Self, AstError> {
+    fn parse<I: Iterator<Item = Token>>(
+        iter: &mut std::iter::Peekable<I>,
+    ) -> Result<Self, AstError> {
         let (_, t) = next_tok!(iter)?;
         match t {
             TokenKind::WordSymbol(WordSymbol::If) => {

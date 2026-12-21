@@ -11,12 +11,12 @@ mod stmt;
 mod types;
 
 pub trait Parser: Sized {
-    fn parse(iter: &mut Peekable<IntoIter<Token>>) -> Result<Self, AstError>;
+    fn parse<I: Iterator<Item = Token>>(iter: &mut Peekable<I>) -> Result<Self, AstError>;
 }
 
-pub fn parse_multi_tok<T, F: FnMut(&mut Peekable<IntoIter<Token>>) -> Result<T, AstError>>(
-    iter: &mut Peekable<IntoIter<Token>>,
-    mut f: F,
+pub fn parse_multi_tok<I: Iterator<Item = Token>, T>(
+    iter: &mut Peekable<I>,
+    mut f: impl FnMut(&mut Peekable<I>) -> Result<T, AstError>,
     sep: Symbol,
     end: Symbol,
 ) -> Result<Vec<T>, AstError> {
@@ -95,7 +95,7 @@ impl AstParser {
 }
 
 impl Parser for ModuleStatement {
-    fn parse(iter: &mut Peekable<IntoIter<Token>>) -> Result<Self, AstError> {
+    fn parse<I: Iterator<Item = Token>>(iter: &mut Peekable<I>) -> Result<Self, AstError> {
         let tok = iter.peek().ok_or_else(AstError::eof)?;
         match tok.kind {
             TokenKind::WordSymbol(WordSymbol::Function) => {

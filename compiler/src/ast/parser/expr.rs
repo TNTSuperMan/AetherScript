@@ -5,8 +5,8 @@ use crate::{
 };
 
 impl Parser for Expr {
-    fn parse(
-        iter: &mut std::iter::Peekable<std::vec::IntoIter<crate::lexer::Token>>,
+    fn parse<I: Iterator<Item = crate::lexer::Token>>(
+        iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
         match next_tok!(iter)?.1 {
             TokenKind::Literal(literal) => Ok(Expr::Literal(literal)),
