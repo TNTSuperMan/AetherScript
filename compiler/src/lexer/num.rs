@@ -13,13 +13,13 @@ pub enum NumlikeTok {
     MinusSymbol,
 }
 
-fn get_ints(iter: &mut Peekable<Enumerate<Chars<'_>>>, radix: u32) -> String {
+fn get_ints(iter: &mut Peekable<Enumerate<impl Iterator<Item = char>>>, radix: u32) -> String {
     CharsWhile::new(iter, |c| c.is_digit(radix)).collect::<String>()
 }
 
 pub fn try_iter_to_num(
     first: char,
-    iter: &mut Peekable<Enumerate<Chars<'_>>>,
+    iter: &mut Peekable<Enumerate<impl Iterator<Item = char>>>,
 ) -> Result<NumlikeTok, LexerError> {
     let is_negative = first == '-';
 

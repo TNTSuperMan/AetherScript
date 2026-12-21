@@ -76,20 +76,23 @@ fn try_into_symbol(c: char) -> Option<Symbol> {
     })
 }
 
-pub struct LexerParser<'a> {
-    iter: Peekable<Enumerate<Chars<'a>>>,
+pub struct LexerParser<'a, I: Iterator<Item = char>> {
+    iter: Peekable<Enumerate<I>>,
     ids: &'a mut IdentifierInterner,
 }
 
-impl<'a> LexerParser<'a> {
-    pub fn new(code: &'a str, interner: &'a mut IdentifierInterner) -> Self {
+impl<'a, I: Iterator<Item = char>> LexerParser<'a, I> {
+    pub fn new<T: IntoIterator<Item = char, IntoIter = I>>(
+        iter: T,
+        interner: &'a mut IdentifierInterner,
+    ) -> Self {
         LexerParser {
-            iter: code.chars().enumerate().peekable(),
+            iter: iter.into_iter().enumerate().peekable(),
             ids: interner,
         }
     }
 }
-impl Iterator for LexerParser<'_> {
+impl<I: Iterator<Item = char>> Iterator for LexerParser<'_, I> {
     type Item = Result<Token, LexerError>;
     fn next(&mut self) -> Option<Self::Item> {
         while let Some((at, c)) = self.iter.next() {

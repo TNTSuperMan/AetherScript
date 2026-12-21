@@ -10,11 +10,11 @@ mod func;
 mod stmt;
 mod types;
 
-pub trait Parser: Sized {
+trait Parser: Sized {
     fn parse<I: Iterator<Item = Token>>(iter: &mut Peekable<I>) -> Result<Self, AstError>;
 }
 
-pub fn parse_multi_tok<I: Iterator<Item = Token>, T>(
+fn parse_multi_tok<I: Iterator<Item = Token>, T>(
     iter: &mut Peekable<I>,
     mut f: impl FnMut(&mut Peekable<I>) -> Result<T, AstError>,
     sep: Symbol,

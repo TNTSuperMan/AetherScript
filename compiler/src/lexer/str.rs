@@ -4,8 +4,9 @@ use std::{
     str::Chars,
 };
 
-// TODO: Resultを返す
-pub fn parse_string(iter: &mut Peekable<Enumerate<Chars<'_>>>) -> Result<String, LexerError> {
+pub fn parse_string(
+    iter: &mut Peekable<Enumerate<impl Iterator<Item = char>>>,
+) -> Result<String, LexerError> {
     let mut str = String::new();
 
     while let Some((at, c)) = iter.next() {
