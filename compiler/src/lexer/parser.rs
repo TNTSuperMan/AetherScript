@@ -79,7 +79,6 @@ fn try_into_symbol(c: char) -> Option<Symbol> {
 pub struct LexerParser<'a> {
     iter: Peekable<Enumerate<Chars<'a>>>,
     ids: &'a mut IdentifierInterner,
-    toks: Vec<Token>,
 }
 
 impl<'a> LexerParser<'a> {
@@ -87,10 +86,12 @@ impl<'a> LexerParser<'a> {
         LexerParser {
             iter: code.chars().enumerate().peekable(),
             ids: interner,
-            toks: vec![],
         }
     }
-    pub fn parse(&mut self) -> Result<(), LexerError> {
+}
+impl Iterator for LexerParser<'_> {
+    type Item = Result<Token, LexerError>;
+    fn next(&mut self) -> Option<Self::Item> {
         while let Some((at, c)) = self.iter.next() {
             let kind = match c {
                 c if c.is_whitespace() => continue,
@@ -110,14 +111,20 @@ impl<'a> LexerParser<'a> {
                         TokenKind::Identifier(self.ids.get_or_insert(identifier))
                     }
                 }
-                '"' => TokenKind::Literal(Literal::String(parse_string(&mut self.iter)?)),
+                '"' => match parse_string(&mut self.iter) {
+                    Ok(s) => TokenKind::Literal(Literal::String(s)),
+                    Err(e) => return Some(Err(e)),
+                },
                 c if c.is_ascii_digit() || c == '-' || c == '+' => {
-                    match try_iter_to_num(c, &mut self.iter)? {
-                        NumlikeTok::Smi(i) => TokenKind::Literal(Literal::Smi(i)),
-                        NumlikeTok::Float(f) => TokenKind::Literal(Literal::Float(f)),
-                        NumlikeTok::Bigint(s) => TokenKind::Literal(Literal::BigInt(s)),
-                        NumlikeTok::MinusSymbol => TokenKind::Symbol(Symbol::Minus),
-                        NumlikeTok::PlusSymbol => TokenKind::Symbol(Symbol::Plus),
+                    match try_iter_to_num(c, &mut self.iter) {
+                        Ok(tok) => match tok {
+                            NumlikeTok::Smi(i) => TokenKind::Literal(Literal::Smi(i)),
+                            NumlikeTok::Float(f) => TokenKind::Literal(Literal::Float(f)),
+                            NumlikeTok::Bigint(s) => TokenKind::Literal(Literal::BigInt(s)),
+                            NumlikeTok::MinusSymbol => TokenKind::Symbol(Symbol::Minus),
+                            NumlikeTok::PlusSymbol => TokenKind::Symbol(Symbol::Plus),
+                        },
+                        Err(e) => return Some(Err(e)),
                     }
                 }
                 '/' => match self.iter.peek().copied() {
@@ -142,17 +149,14 @@ impl<'a> LexerParser<'a> {
                 },
                 c if let Some(sym) = try_into_symbol(c) => TokenKind::Symbol(sym),
                 _ => {
-                    return Err(LexerError {
+                    return Some(Err(LexerError {
                         at,
                         message: format!("unknown char {c:?}").to_string(),
-                    });
+                    }));
                 }
             };
-            self.toks.push(Token { kind, at });
+            return Some(Ok(Token { kind, at }));
         }
-        Ok(())
-    }
-    pub fn take_toks(self) -> Vec<Token> {
-        self.toks
+        None
     }
 }

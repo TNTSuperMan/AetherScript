@@ -1,7 +1,8 @@
 use crate::{
     interner::{IdentifierId, IdentifierInterner},
-    lexer::{error::LexerError, parser::LexerParser},
+    lexer::error::LexerError,
 };
+pub use parser::LexerParser;
 
 mod chars_while;
 mod error;
@@ -13,9 +14,7 @@ pub fn parse_to_lexer(
     code: &str,
     interner: &mut IdentifierInterner,
 ) -> Result<Vec<Token>, LexerError> {
-    let mut parser = LexerParser::new(code, interner);
-    parser.parse()?;
-    Ok(parser.take_toks())
+    parser::LexerParser::new(code, interner).collect()
 }
 
 #[derive(Debug, Clone)]
