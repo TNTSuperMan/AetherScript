@@ -30,5 +30,11 @@ pub enum ImprimitiveType {
 #[derive(Clone, Debug)]
 pub struct GenericArg {
     pub name: IdentifierId,
-    pub base: Option<Type>,
+    pub base: Option<Trait>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Trait {
+    pub name: IdentifierId,
+    pub generics: Vec<Type>,
 }

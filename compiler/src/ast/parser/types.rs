@@ -2,7 +2,7 @@ use crate::{
     ast::{
         AstError,
         parser::{Parser, parse_multi_tok},
-        types::{GenericArg, ImprimitiveType, PrimitiveType, Type},
+        types::{GenericArg, ImprimitiveType, PrimitiveType, Trait, Type},
     },
     err,
     lexer::{Symbol, Token, TokenKind, WordSymbol},
@@ -82,10 +82,26 @@ impl Parser for GenericArg {
         let base = match iter.peek().ok_or_else(AstError::eof)?.tuple() {
             (_, TokenKind::Symbol(Symbol::Colon)) => {
                 iter.next();
-                Some(Type::parse(iter)?)
+                Some(Trait::parse(iter)?)
             }
             _ => None,
         };
         Ok(GenericArg { name, base })
+    }
+}
+
+impl Parser for Trait {
+    fn parse<I: Iterator<Item = Token>>(
+        iter: &mut std::iter::Peekable<I>,
+    ) -> Result<Self, AstError> {
+        let (_, name) = next_tok!(iter, TokenKind::Identifier(id) => id)?;
+        let generics = match iter.peek().ok_or_else(AstError::eof)?.kind {
+            TokenKind::Symbol(Symbol::Lt) => {
+                iter.next();
+                parse_multi_tok(iter, Type::parse, Symbol::Comma, Symbol::Gt)?
+            }
+            _ => vec![],
+        };
+        Ok(Trait { name, generics })
     }
 }

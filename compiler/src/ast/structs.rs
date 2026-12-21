@@ -1,5 +1,8 @@
 use crate::{
-    ast::{func::Func, types::Type},
+    ast::{
+        func::Func,
+        types::{GenericArg, Trait, Type},
+    },
     interner::IdentifierId,
 };
 use std::collections::BTreeMap;
@@ -7,14 +10,14 @@ use std::collections::BTreeMap;
 #[derive(Clone, Debug)]
 pub struct Struct {
     pub name: IdentifierId,
-    pub generics: Vec<(IdentifierId, Option<Trait>)>,
+    pub generics: Vec<GenericArg>,
     pub fields: BTreeMap<IdentifierId, Type>,
 }
 
 #[derive(Clone, Debug)]
 pub struct Enum {
     pub name: IdentifierId,
-    pub generics: Vec<(IdentifierId, Option<Trait>)>,
+    pub generics: Vec<GenericArg>,
     pub variants: BTreeMap<IdentifierId, EnumVariant>,
 }
 #[derive(Clone, Debug)]
@@ -24,14 +27,8 @@ pub enum EnumVariant {
 }
 
 #[derive(Clone, Debug)]
-pub struct Trait {
-    pub name: IdentifierId,
-    pub generics: Vec<Type>,
-}
-
-#[derive(Clone, Debug)]
 pub struct Impl {
-    pub generics: Vec<(IdentifierId, Option<Trait>)>,
+    pub generics: Vec<GenericArg>,
     pub impl_trait: Option<Trait>,
     pub target: Type,
     pub funcs: Vec<Func>,
