@@ -1,8 +1,9 @@
+#![allow(unused)]
+
 use crate::{ast::parse_to_ast, interner::IdentifierInterner, lexer::parse_to_lexer};
 use std::{io::stdin, process};
 
 mod ast;
-mod core;
 mod interner;
 mod lexer;
 

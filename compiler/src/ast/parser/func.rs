@@ -2,7 +2,7 @@ use crate::{
     ast::{
         AstError,
         func::{Func, FuncArg},
-        parser::{Parser, eof_err, parse_multi_tok},
+        parser::{Parser, parse_multi_tok},
         stmt::Block,
         types::{GenericArg, PrimitiveType, Type},
     },
@@ -53,7 +53,7 @@ impl Parser for Func {
 
         let args = parse_multi_tok(iter, FuncArg::parse, Symbol::Comma, Symbol::CloseParen)?;
 
-        let return_type = match iter.peek().ok_or_else(eof_err)?.tuple() {
+        let return_type = match iter.peek().ok_or_else(AstError::eof)?.tuple() {
             (_, TokenKind::Symbol(Symbol::Colon)) => {
                 iter.next();
                 Type::parse(iter)?

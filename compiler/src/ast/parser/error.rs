@@ -19,28 +19,28 @@ fn charat_to_lncol(at: usize, code: &str) -> (usize, usize) {
     (lines, cols)
 }
 
+#[macro_export]
+macro_rules! err {
+    ($at: expr, $($args:tt)*) => {
+        Err($crate::ast::parser::error::AstError { at: $at, message: format!($($args)*) })
+    };
+}
+
 impl AstError {
     pub fn to_error_msg(&self, code: &str, fpath: &str) -> String {
         let (ln, col) = charat_to_lncol(self.at, code);
         format!("AstError: {} at {fpath}:{ln}:{col}", self.message)
     }
     pub fn unex<T>(at: usize) -> Result<T, AstError> {
-        Err(AstError {
-            at,
-            message: "unknown token".to_string(),
-        })
+        err!(at, "unknown token")
     }
     pub fn todo<T>(name: &str) -> Result<T, AstError> {
-        Err(AstError {
-            at: usize::MAX,
-            message: format!("{name} is todo"),
-        })
+        err!(usize::MAX, "{name} is todo")
     }
-}
-
-pub fn err<T>(at: usize, msg: &str) -> Result<T, AstError> {
-    Err(AstError {
-        at,
-        message: msg.to_string(),
-    })
+    pub fn eof() -> AstError {
+        AstError {
+            at: usize::MAX,
+            message: "eof reached during syntax".to_string(),
+        }
+    }
 }

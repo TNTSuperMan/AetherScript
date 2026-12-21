@@ -10,13 +10,6 @@ mod func;
 mod stmt;
 mod types;
 
-pub(super) fn eof_err() -> AstError {
-    AstError {
-        at: usize::MAX,
-        message: "eof reached during syntax".to_string(),
-    }
-}
-
 pub trait Parser: Sized {
     fn parse(iter: &mut Peekable<IntoIter<Token>>) -> Result<Self, AstError>;
 }
@@ -31,12 +24,12 @@ pub fn parse_multi_tok<T, F: FnMut(&mut Peekable<IntoIter<Token>>) -> Result<T, 
     let end = TokenKind::Symbol(end);
     let mut toks = vec![];
 
-    if iter.peek().ok_or_else(eof_err)?.kind == end {
+    if iter.peek().ok_or_else(AstError::eof)?.kind == end {
         Ok(toks)
     } else {
         loop {
             toks.push(f(iter)?);
-            let sep_tok = iter.next().ok_or_else(eof_err)?;
+            let sep_tok = iter.next().ok_or_else(AstError::eof)?;
             if sep_tok.kind == sep {
                 continue;
             }
@@ -53,7 +46,7 @@ macro_rules! next_tok {
     ($iter: expr) => {
         match $iter.next() {
             Some($crate::lexer::Token { at, kind }) => Ok((at, kind)),
-            None => Err($crate::ast::parser::eof_err()),
+            None => Err($crate::ast::parser::error::AstError::eof()),
         }
     };
     ($iter: expr, $($pat: pat => $expr: expr),+) => {
@@ -103,7 +96,7 @@ impl AstParser {
 
 impl Parser for ModuleStatement {
     fn parse(iter: &mut Peekable<IntoIter<Token>>) -> Result<Self, AstError> {
-        let tok = iter.peek().ok_or_else(eof_err)?;
+        let tok = iter.peek().ok_or_else(AstError::eof)?;
         match tok.kind {
             TokenKind::WordSymbol(WordSymbol::Function) => {
                 Ok(ModuleStatement::Func(Func::parse(iter)?))
