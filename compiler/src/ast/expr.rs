@@ -1,7 +1,8 @@
-use crate::lexer::Literal;
+use crate::{interner::IdentifierId, lexer::Literal};
 
 #[derive(Clone, Debug)]
 pub enum Expr {
+    Identifier(IdentifierId),
     Literal(Literal),
     Call {
         callee: Box<Expr>,

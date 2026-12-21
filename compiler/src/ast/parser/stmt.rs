@@ -34,20 +34,23 @@ impl Parser for Stmt {
     fn parse<I: Iterator<Item = Token>>(
         iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
-        let (_, t) = next_tok!(iter)?;
-        match t {
+        match iter.peek().ok_or_else(AstError::eof)?.kind {
             TokenKind::WordSymbol(WordSymbol::If) => {
+                iter.next();
                 Ok(Stmt::If(If {
                     condition: Expr::parse(iter)?,
                     then: Block::parse(iter)?,
                     elses: None, // TODO: else
                 }))
             }
-            TokenKind::WordSymbol(WordSymbol::While) => Ok(Stmt::While(While {
-                condition: Expr::parse(iter)?,
-                body: Block::parse(iter)?,
-            })),
-            _ => AstError::todo("another stmt"),
+            TokenKind::WordSymbol(WordSymbol::While) => {
+                iter.next();
+                Ok(Stmt::While(While {
+                    condition: Expr::parse(iter)?,
+                    body: Block::parse(iter)?,
+                }))
+            }
+            _ => Ok(Stmt::Expr(Expr::parse(iter)?)),
         }
     }
 }

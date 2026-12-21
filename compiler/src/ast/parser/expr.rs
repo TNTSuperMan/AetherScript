@@ -1,6 +1,10 @@
 use crate::{
-    ast::{AstError, expr::Expr, parser::Parser},
-    lexer::TokenKind,
+    ast::{
+        AstError,
+        expr::Expr,
+        parser::{Parser, parse_multi_tok},
+    },
+    lexer::{Symbol, TokenKind},
     next_tok,
 };
 
@@ -8,9 +12,23 @@ impl Parser for Expr {
     fn parse<I: Iterator<Item = crate::lexer::Token>>(
         iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
-        match next_tok!(iter)?.1 {
-            TokenKind::Literal(literal) => Ok(Expr::Literal(literal)),
-            _ => AstError::todo("another expr"),
+        let expr = match next_tok!(iter)?.1 {
+            TokenKind::Literal(literal) => Expr::Literal(literal),
+            TokenKind::Identifier(id) => Expr::Identifier(id),
+            _ => return AstError::todo("another expr"),
+        };
+        if iter
+            .peek()
+            .is_some_and(|tok| tok.kind == TokenKind::Symbol(Symbol::OpenParen))
+        {
+            iter.next();
+            let args = parse_multi_tok(iter, Expr::parse, Symbol::Comma, Symbol::CloseParen)?;
+            Ok(Expr::Call {
+                callee: Box::new(expr),
+                args,
+            })
+        } else {
+            Ok(expr)
         }
     }
 }
