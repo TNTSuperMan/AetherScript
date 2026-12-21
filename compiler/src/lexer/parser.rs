@@ -124,16 +124,14 @@ impl<'a> LexerParser<'a> {
                     Some((_, '*')) => {
                         // note: `/*/`でもヒットする
                         while let Some((_, c)) = self.iter.next() {
-                            if c == '*' {
-                                if self.iter.next().map(|(_, c)| c) == Some('/') {
-                                    break;
-                                }
+                            if c == '*' && self.iter.next().map(|(_, c)| c) == Some('/') {
+                                break;
                             }
                         }
                         continue;
                     }
                     Some((_, '/')) => {
-                        while let Some((_, c)) = self.iter.next() {
+                        for (_, c) in self.iter.by_ref() {
                             if c == '\n' {
                                 break;
                             }

@@ -31,16 +31,16 @@ pub fn parse_multi_tok<T, F: FnMut(&mut Peekable<IntoIter<Token>>) -> Result<T, 
     let end = TokenKind::Symbol(end);
     let mut toks = vec![];
 
-    if &iter.peek().ok_or_else(eof_err)?.kind == &end {
+    if iter.peek().ok_or_else(eof_err)?.kind == end {
         Ok(toks)
     } else {
         loop {
             toks.push(f(iter)?);
             let sep_tok = iter.next().ok_or_else(eof_err)?;
-            if &sep_tok.kind == &sep {
+            if sep_tok.kind == sep {
                 continue;
             }
-            if &sep_tok.kind == &end {
+            if sep_tok.kind == end {
                 break Ok(toks);
             }
             break AstError::unex(sep_tok.at);

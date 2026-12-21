@@ -27,7 +27,7 @@ impl AstError {
     pub fn unex<T>(at: usize) -> Result<T, AstError> {
         Err(AstError {
             at,
-            message: format!("unknown token"),
+            message: "unknown token".to_string(),
         })
     }
     pub fn todo<T>(name: &str) -> Result<T, AstError> {
