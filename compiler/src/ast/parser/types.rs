@@ -15,10 +15,13 @@ impl Parser for Type {
     ) -> Result<Self, AstError> {
         let Token { at, kind } = iter.peek().ok_or_else(AstError::eof)?;
         match kind {
-            TokenKind::WordSymbol(WordSymbol::Mut) => Ok(Type::Impritive {
-                mutable: true,
-                typ: ImprimitiveType::parse(iter)?,
-            }),
+            TokenKind::WordSymbol(WordSymbol::Mut) => {
+                iter.next();
+                Ok(Type::Impritive {
+                    mutable: true,
+                    typ: ImprimitiveType::parse(iter)?,
+                })
+            }
             TokenKind::WordSymbol(w) => {
                 let pt = match w {
                     WordSymbol::Smi => PrimitiveType::Smi,
