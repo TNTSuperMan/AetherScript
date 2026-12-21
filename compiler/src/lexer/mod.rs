@@ -58,6 +58,7 @@ pub enum WordSymbol {
     Impl,
 
     If,
+    Else,
     While,
 
     Smi,

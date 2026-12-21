@@ -28,6 +28,7 @@ fn try_into_word_symbol(s: &str) -> Option<WordSymbol> {
 
         "while" => WordSymbol::While,
         "if" => WordSymbol::If,
+        "else" => WordSymbol::Else,
 
         "smi" => WordSymbol::Smi,
         "float" => WordSymbol::Float,

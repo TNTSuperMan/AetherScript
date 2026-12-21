@@ -37,10 +37,21 @@ impl Parser for Stmt {
         match iter.peek().ok_or_else(AstError::eof)?.kind {
             TokenKind::WordSymbol(WordSymbol::If) => {
                 iter.next();
+                let condition = Expr::parse(iter)?;
+                let then = Block::parse(iter)?;
+                let elses = if iter
+                    .peek()
+                    .is_some_and(|t| t.kind == TokenKind::WordSymbol(WordSymbol::Else))
+                {
+                    iter.next();
+                    Some(Block::parse(iter)?)
+                } else {
+                    None
+                };
                 Ok(Stmt::If(If {
-                    condition: Expr::parse(iter)?,
-                    then: Block::parse(iter)?,
-                    elses: None, // TODO: else
+                    condition,
+                    then,
+                    elses,
                 }))
             }
             TokenKind::WordSymbol(WordSymbol::While) => {
