@@ -31,7 +31,7 @@ impl Parser for Type {
                     WordSymbol::Bool => PrimitiveType::Bool,
                     WordSymbol::Unique => PrimitiveType::Unique,
                     WordSymbol::None => PrimitiveType::None,
-                    _ => return err!(*at, "unknown type"),
+                    _ => return err!(*at, "unknown word: {w:?} (while primitive type)"),
                 };
                 iter.next();
                 Ok(Type::Primitive(pt))
@@ -41,7 +41,7 @@ impl Parser for Type {
                 mutable: false,
                 typ: ImprimitiveType::parse(iter)?,
             }),
-            _ => err!(*at, "unknown or not implemented type"),
+            t => err!(*at, "unknown or not implemented token: {t:?} (while type)"),
         }
     }
 }
@@ -72,7 +72,7 @@ impl Parser for ImprimitiveType {
                 };
                 ImprimitiveType::Identifier { name, generics }
             }
-            _ => return AstError::unex(at),
+            t => return err!(at, "unknown token: {t:?} (while imprimitive type)"),
         })
     }
 }

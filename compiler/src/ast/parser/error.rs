@@ -31,9 +31,6 @@ impl AstError {
         let (ln, col) = charat_to_lncol(self.at, code);
         format!("AstError: {} at {fpath}:{ln}:{col}", self.message)
     }
-    pub fn unex<T>(at: usize) -> Result<T, AstError> {
-        err!(at, "unknown token")
-    }
     pub fn todo<T>(name: &str) -> Result<T, AstError> {
         err!(usize::MAX, "{name} is todo")
     }

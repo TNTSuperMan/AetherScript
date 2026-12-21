@@ -8,10 +8,7 @@ use crate::{
         str::parse_string,
     },
 };
-use std::{
-    iter::{Enumerate, Peekable},
-    str::Chars,
-};
+use std::iter::{Enumerate, Peekable};
 
 fn is_identifier_char<const IS_FIRST: bool>(c: char) -> bool {
     (!IS_FIRST && c.is_ascii_digit()) || c.is_ascii_alphabetic() || c == '_'

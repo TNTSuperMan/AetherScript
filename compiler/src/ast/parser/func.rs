@@ -6,6 +6,7 @@ use crate::{
         stmt::Block,
         types::{GenericArg, PrimitiveType, Type},
     },
+    err,
     interner::IdentifierId,
     lexer::{Symbol, TokenKind, WordSymbol},
     next_tok,
@@ -22,7 +23,7 @@ impl Parser for FuncArg {
                 next_tok!(iter, TokenKind::Identifier(name) => name)?.1,
                 true,
             ),
-            _ => return AstError::unex(at),
+            _ => return err!(at, "unknown token: {tok:?} (during funcarg)"),
         };
         next_tok!(iter, TokenKind::Symbol(Symbol::Colon) => {})?;
 
@@ -48,7 +49,7 @@ impl Parser for Func {
                 next_tok!(iter, TokenKind::Symbol(Symbol::OpenParen) => {})?;
                 generics
             }
-            (at, _) => return AstError::unex(at),
+            (at, t) => return err!(at, "unknown token: {t:?} (while func args)"),
         };
 
         let args = parse_multi_tok(iter, FuncArg::parse, Symbol::Comma, Symbol::CloseParen)?;
@@ -59,7 +60,7 @@ impl Parser for Func {
                 Type::parse(iter)?
             }
             (_, TokenKind::Symbol(Symbol::OpenBrace)) => Type::Primitive(PrimitiveType::None),
-            (i, _) => return AstError::unex(i),
+            (at, t) => return err!(at, "unknown token: {t:?} (while func ret type)"),
         };
 
         Ok(Func {

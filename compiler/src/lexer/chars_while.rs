@@ -1,7 +1,4 @@
-use std::{
-    iter::{Enumerate, Peekable},
-    str::Chars,
-};
+use std::iter::{Enumerate, Peekable};
 
 pub struct CharsWhile<'i, I: Iterator<Item = char>, F: FnMut(char) -> bool> {
     iter: &'i mut Peekable<Enumerate<I>>,

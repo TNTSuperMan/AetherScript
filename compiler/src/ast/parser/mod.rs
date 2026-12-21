@@ -1,8 +1,9 @@
 use crate::{
     ast::{Module, ModuleStatement, func::Func, parser::error::AstError},
+    err,
     lexer::{Symbol, Token, TokenKind, WordSymbol},
 };
-use std::{iter::Peekable, vec::IntoIter};
+use std::iter::Peekable;
 
 pub mod error;
 mod expr;
@@ -37,7 +38,11 @@ fn parse_multi_tok<I: Iterator<Item = Token>, T>(
             if sep_tok.kind == end {
                 break Ok(toks);
             }
-            break AstError::unex(sep_tok.at);
+            break err!(
+                sep_tok.at,
+                "unknown token: {:?} (during multi tok)",
+                sep_tok.kind
+            );
         }
     }
 }
@@ -89,7 +94,7 @@ impl Parser for ModuleStatement {
             TokenKind::WordSymbol(WordSymbol::Struct) => AstError::todo("struct"),
             TokenKind::WordSymbol(WordSymbol::Enum) => AstError::todo("enum"),
             TokenKind::WordSymbol(WordSymbol::Impl) => AstError::todo("impl"),
-            _ => AstError::unex(tok.at),
+            ref t => err!(tok.at, "unknown token: {t:?} (during module stmt)"),
         }
     }
 }

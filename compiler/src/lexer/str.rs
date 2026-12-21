@@ -1,8 +1,5 @@
 use crate::lexer::error::LexerError;
-use std::{
-    iter::{Enumerate, Peekable},
-    str::Chars,
-};
+use std::iter::{Enumerate, Peekable};
 
 pub fn parse_string(
     iter: &mut Peekable<Enumerate<impl Iterator<Item = char>>>,

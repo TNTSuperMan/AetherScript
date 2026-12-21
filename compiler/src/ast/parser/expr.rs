@@ -4,6 +4,7 @@ use crate::{
         expr::Expr,
         parser::{Parser, parse_multi_tok},
     },
+    err,
     lexer::{Symbol, TokenKind},
     next_tok,
 };
@@ -12,10 +13,10 @@ impl Parser for Expr {
     fn parse<I: Iterator<Item = crate::lexer::Token>>(
         iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
-        let expr = match next_tok!(iter)?.1 {
-            TokenKind::Literal(literal) => Expr::Literal(literal),
-            TokenKind::Identifier(id) => Expr::Identifier(id),
-            _ => return AstError::todo("another expr"),
+        let expr = match next_tok!(iter)? {
+            (_, TokenKind::Literal(literal)) => Expr::Literal(literal),
+            (_, TokenKind::Identifier(id)) => Expr::Identifier(id),
+            (at, t) => return err!(at, "unknown or unimplemented token: {t:?} (while expr)"),
         };
         if iter
             .peek()
