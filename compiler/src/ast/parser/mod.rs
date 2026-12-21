@@ -25,6 +25,7 @@ pub fn parse_multi_tok<I: Iterator<Item = Token>, T>(
     let mut toks = vec![];
 
     if iter.peek().ok_or_else(AstError::eof)?.kind == end {
+        iter.next();
         Ok(toks)
     } else {
         loop {
