@@ -1,6 +1,6 @@
 #![allow(unused)]
 
-use crate::{ast::parse_to_ast, interner::IdentifierInterner, lexer::parse_to_lexer};
+use crate::{ast::parse, interner::IdentifierInterner, lexer::parse_to_lexer};
 use std::{io::stdin, process};
 
 mod ast;
@@ -19,7 +19,7 @@ fn main() {
         match parse_to_lexer(line.as_str(), &mut interner) {
             Ok(lex) => {
                 println!("lex: {lex:?}");
-                match parse_to_ast(lex) {
+                match parse(lex) {
                     Ok(ast) => {
                         println!("ast: {ast:?}");
                     }

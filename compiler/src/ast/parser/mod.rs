@@ -69,29 +69,13 @@ macro_rules! next_tok {
     };
 }
 
-pub(crate) struct AstParser {
-    iter: Peekable<IntoIter<Token>>,
-    module: Module,
-}
-
-impl AstParser {
-    pub fn new(lexer: Vec<Token>) -> Self {
-        Self {
-            iter: lexer.into_iter().peekable(),
-            module: Module { statements: vec![] },
-        }
+pub fn parse<I: IntoIterator<Item = Token>>(iter: I) -> Result<Module, AstError> {
+    let mut iter = iter.into_iter().peekable();
+    let mut statements = vec![];
+    while iter.peek().is_some() {
+        statements.push(ModuleStatement::parse(&mut iter)?);
     }
-    pub fn parse(&mut self) -> Result<(), AstError> {
-        while self.iter.peek().is_some() {
-            self.module
-                .statements
-                .push(ModuleStatement::parse(&mut self.iter)?);
-        }
-        Ok(())
-    }
-    pub fn take_ast(self) -> Module {
-        self.module
-    }
+    Ok(Module { statements })
 }
 
 impl Parser for ModuleStatement {
