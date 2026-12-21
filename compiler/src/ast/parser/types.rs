@@ -54,6 +54,7 @@ impl Parser for ImprimitiveType {
         Ok(match kind {
             TokenKind::Symbol(Symbol::OpenBracket) => {
                 let typ = Type::parse(iter)?;
+                next_tok!(iter, TokenKind::Symbol(Symbol::CloseBracket) => {})?;
                 ImprimitiveType::Array(Box::new(typ))
             }
             TokenKind::Symbol(Symbol::OpenParen) => {
