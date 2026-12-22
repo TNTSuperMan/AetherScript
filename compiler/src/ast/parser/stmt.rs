@@ -26,8 +26,8 @@ impl Parser for Block {
         }
         loop {
             let stmt = Stmt::parse(iter)?;
-            match iter.peek().ok_or_else(AstError::eof)?.tuple() {
-                (_, TokenKind::Symbol(Symbol::CloseBrace)) => {
+            match iter.peek().ok_or_else(AstError::eof)?.kind {
+                TokenKind::Symbol(Symbol::CloseBrace) => {
                     iter.next();
                     return Ok(if let Stmt::Expr(expr) = stmt {
                         Block {
@@ -39,11 +39,11 @@ impl Parser for Block {
                         Block { stmts, val: None }
                     });
                 }
-                (_, TokenKind::Symbol(Symbol::Semi)) => {
+                TokenKind::Symbol(Symbol::Semi) => {
                     iter.next();
                     stmts.push(stmt);
                 }
-                (at, t) => return err!(at, "unknown token: {t:?} (during block)"),
+                _ => stmts.push(stmt),
             }
         }
     }
