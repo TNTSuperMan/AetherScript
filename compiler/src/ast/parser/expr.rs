@@ -1,7 +1,7 @@
 use crate::{
     ast::{
         AstError,
-        expr::Expr,
+        expr::{Expr, UnaryExprKind},
         parser::{Parser, parse_multi_tok},
     },
     err,
@@ -16,6 +16,18 @@ impl Parser for Expr {
         let expr = match next_tok!(iter)? {
             (_, TokenKind::Literal(literal)) => Expr::Literal(literal),
             (_, TokenKind::Identifier(id)) => Expr::Identifier(id),
+            (_, TokenKind::Symbol(Symbol::Bang)) => {
+                return Ok(Expr::Unary {
+                    kind: UnaryExprKind::BoolNot,
+                    expr: Box::new(Expr::parse(iter)?),
+                });
+            }
+            (_, TokenKind::Symbol(Symbol::Tilde)) => {
+                return Ok(Expr::Unary {
+                    kind: UnaryExprKind::BitNot,
+                    expr: Box::new(Expr::parse(iter)?),
+                });
+            }
             (at, t) => return err!(at, "unknown or unimplemented token: {t:?} (while expr)"),
         };
         if iter
