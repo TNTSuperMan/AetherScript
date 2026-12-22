@@ -25,6 +25,29 @@ pub enum Expr {
         array: Box<Expr>,
         key: Box<Expr>,
     },
+    Assign {
+        target: AssignTarget,
+        value: Box<Expr>,
+        kind: AssignKind,
+    },
+}
+
+#[derive(Clone, Debug)]
+pub enum AssignTarget {
+    Identifier(IdentifierId),
+    Member {
+        object: Box<Expr>,
+        name: IdentifierId,
+    },
+    Index {
+        array: Box<Expr>,
+        key: Box<Expr>,
+    },
+}
+
+#[derive(Clone, Debug)]
+pub enum AssignKind {
+    Normal,
 }
 
 #[derive(Clone, Debug)]

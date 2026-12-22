@@ -1,7 +1,7 @@
 use crate::{
     ast::{
         AstError,
-        expr::{Expr, UnaryExprKind},
+        expr::{AssignKind, AssignTarget, Expr, UnaryExprKind},
         parser::{Parser, parse_multi_tok},
     },
     err,
@@ -57,6 +57,22 @@ impl Parser for Expr {
                         array: Box::new(expr),
                         key: Box::new(key),
                     };
+                }
+                TokenKind::Symbol(Symbol::Eq) => {
+                    let at = tok.at;
+                    iter.next();
+                    let value = Expr::parse(iter)?;
+                    let target = match expr {
+                        Expr::Identifier(id) => AssignTarget::Identifier(id),
+                        Expr::Member { object, name } => AssignTarget::Member { object, name },
+                        Expr::Index { array, key } => AssignTarget::Index { array, key },
+                        _ => return err!(at, "cannot assign to {expr:?}"),
+                    };
+                    return Ok(Expr::Assign {
+                        target,
+                        value: Box::new(value),
+                        kind: AssignKind::Normal,
+                    });
                 }
                 _ => {
                     return Ok(expr);
