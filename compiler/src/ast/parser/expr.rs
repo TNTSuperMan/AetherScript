@@ -13,7 +13,7 @@ impl Parser for Expr {
     fn parse<I: Iterator<Item = crate::lexer::Token>>(
         iter: &mut std::iter::Peekable<I>,
     ) -> Result<Self, AstError> {
-        let expr = match next_tok!(iter)? {
+        let mut expr = match next_tok!(iter)? {
             (_, TokenKind::Literal(literal)) => Expr::Literal(literal),
             (_, TokenKind::Identifier(id)) => Expr::Identifier(id),
             (_, TokenKind::Symbol(Symbol::Bang)) => {
@@ -30,18 +30,39 @@ impl Parser for Expr {
             }
             (at, t) => return err!(at, "unknown or unimplemented token: {t:?} (while expr)"),
         };
-        if iter
-            .peek()
-            .is_some_and(|tok| tok.kind == TokenKind::Symbol(Symbol::OpenParen))
-        {
-            iter.next();
-            let args = parse_multi_tok(iter, Expr::parse, Symbol::Comma, Symbol::CloseParen)?;
-            Ok(Expr::Call {
-                callee: Box::new(expr),
-                args,
-            })
-        } else {
-            Ok(expr)
+        while let Some(tok) = iter.peek() {
+            match tok.kind {
+                TokenKind::Symbol(Symbol::OpenParen) => {
+                    iter.next();
+                    let args =
+                        parse_multi_tok(iter, Expr::parse, Symbol::Comma, Symbol::CloseParen)?;
+                    expr = Expr::Call {
+                        callee: Box::new(expr),
+                        args,
+                    };
+                }
+                TokenKind::Symbol(Symbol::Dot) => {
+                    iter.next();
+                    let (_, name) = next_tok!(iter, TokenKind::Identifier(id) => id)?;
+                    expr = Expr::Member {
+                        object: Box::new(expr),
+                        name,
+                    };
+                }
+                TokenKind::Symbol(Symbol::OpenBracket) => {
+                    iter.next();
+                    let key = Expr::parse(iter)?;
+                    next_tok!(iter, TokenKind::Symbol(Symbol::CloseBracket) => {})?;
+                    expr = Expr::Index {
+                        array: Box::new(expr),
+                        key: Box::new(key),
+                    };
+                }
+                _ => {
+                    return Ok(expr);
+                }
+            }
         }
+        Ok(expr)
     }
 }

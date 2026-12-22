@@ -17,6 +17,14 @@ pub enum Expr {
         lhs: Box<Expr>,
         rhs: Box<Expr>,
     },
+    Member {
+        object: Box<Expr>,
+        name: IdentifierId,
+    },
+    Index {
+        array: Box<Expr>,
+        key: Box<Expr>,
+    },
 }
 
 #[derive(Clone, Debug)]
