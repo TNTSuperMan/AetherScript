@@ -5,6 +5,7 @@ use crate::{
         parser::Parser,
         stmt::{Block, If, Stmt, While},
     },
+    err,
     lexer::{Symbol, Token, TokenKind, WordSymbol},
     next_tok,
 };
@@ -15,16 +16,34 @@ impl Parser for Block {
     ) -> Result<Self, AstError> {
         next_tok!(iter, TokenKind::Symbol(Symbol::OpenBrace) => {})?;
         let mut stmts = vec![];
+        if let Some(Token {
+            kind: TokenKind::Symbol(Symbol::CloseBrace),
+            ..
+        }) = iter.peek()
+        {
+            iter.next();
+            return Ok(Block { stmts, val: None });
+        }
         loop {
-            if let Some(Token {
-                kind: TokenKind::Symbol(Symbol::CloseBrace),
-                ..
-            }) = iter.peek()
-            {
-                iter.next();
-                break Ok(Block { stmts });
-            } else {
-                stmts.push(Stmt::parse(iter)?);
+            let stmt = Stmt::parse(iter)?;
+            match iter.peek().ok_or_else(AstError::eof)?.tuple() {
+                (_, TokenKind::Symbol(Symbol::CloseBrace)) => {
+                    iter.next();
+                    return Ok(if let Stmt::Expr(expr) = stmt {
+                        Block {
+                            stmts,
+                            val: Some(expr),
+                        }
+                    } else {
+                        stmts.push(stmt);
+                        Block { stmts, val: None }
+                    });
+                }
+                (_, TokenKind::Symbol(Symbol::Semi)) => {
+                    iter.next();
+                    stmts.push(stmt);
+                }
+                (at, t) => return err!(at, "unknown token: {t:?} (during block)"),
             }
         }
     }

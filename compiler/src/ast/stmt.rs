@@ -6,6 +6,7 @@ use crate::{
 #[derive(Clone, Debug)]
 pub struct Block {
     pub stmts: Vec<Stmt>,
+    pub val: Option<Expr>,
 }
 
 #[derive(Clone, Debug)]
