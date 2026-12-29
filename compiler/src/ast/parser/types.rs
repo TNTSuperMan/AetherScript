@@ -1,28 +1,27 @@
 use crate::{
     ast::{
         AstError,
-        parser::{Parser, parse_multi_tok},
+        parser::Parser,
         types::{GenericArg, ImprimitiveType, PrimitiveType, Trait, Type},
     },
     err,
     lexer::{Symbol, Token, TokenKind, WordSymbol},
-    next_tok,
+    next,
 };
 
 impl Parser for Type {
-    fn parse<I: Iterator<Item = Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        let Token { at, kind } = iter.peek().ok_or_else(AstError::eof)?;
-        match kind {
-            TokenKind::WordSymbol(WordSymbol::Mut) => {
-                iter.next();
+        match iter.peek()? {
+            (_, TokenKind::WordSymbol(WordSymbol::Mut)) => {
+                iter.take_one();
                 Ok(Type::Impritive {
                     mutable: true,
                     typ: ImprimitiveType::parse(iter)?,
                 })
             }
-            TokenKind::WordSymbol(w) => {
+            (at, TokenKind::WordSymbol(w)) => {
                 let pt = match w {
                     WordSymbol::Smi => PrimitiveType::Smi,
                     WordSymbol::Float => PrimitiveType::Float,
@@ -31,61 +30,62 @@ impl Parser for Type {
                     WordSymbol::Bool => PrimitiveType::Bool,
                     WordSymbol::Unique => PrimitiveType::Unique,
                     WordSymbol::None => PrimitiveType::None,
-                    _ => return err!(*at, "unknown word: {w:?} (while primitive type)"),
+                    _ => return err!(at, "unknown word: {w:?} (while primitive type)"),
                 };
-                iter.next();
+                iter.take_one();
                 Ok(Type::Primitive(pt))
             }
-            TokenKind::Identifier(_)
-            | TokenKind::Symbol(Symbol::OpenBracket | Symbol::OpenBrace) => Ok(Type::Impritive {
+            (
+                _,
+                TokenKind::Identifier(_)
+                | TokenKind::Symbol(Symbol::OpenBracket | Symbol::OpenBrace),
+            ) => Ok(Type::Impritive {
                 mutable: false,
                 typ: ImprimitiveType::parse(iter)?,
             }),
-            t => err!(*at, "unknown or not implemented token: {t:?} (while type)"),
+            (at, t) => err!(at, "unknown or not implemented token: {t:?} (while type)"),
         }
     }
 }
 
 impl Parser for ImprimitiveType {
-    fn parse<I: Iterator<Item = Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        let Token { at, kind } = iter.next().ok_or_else(AstError::eof)?;
-        Ok(match kind {
-            TokenKind::Symbol(Symbol::OpenBracket) => {
+        Ok(match iter.next()? {
+            (_, TokenKind::Symbol(Symbol::OpenBracket)) => {
                 let typ = Type::parse(iter)?;
-                next_tok!(iter, TokenKind::Symbol(Symbol::CloseBracket) => {})?;
+                next!(iter, TokenKind::Symbol(Symbol::CloseBracket) => {})?;
                 ImprimitiveType::Array(Box::new(typ))
             }
-            TokenKind::Symbol(Symbol::OpenParen) => {
-                let elements =
-                    parse_multi_tok(iter, Type::parse, Symbol::Comma, Symbol::CloseParen)?;
+            (_, TokenKind::Symbol(Symbol::OpenParen)) => {
+                let elements = Type::parse_multi(iter, Symbol::Comma, Symbol::CloseParen)?;
                 ImprimitiveType::Tuple(elements)
             }
-            TokenKind::Identifier(name) => {
-                let generics = match iter.peek().ok_or_else(AstError::eof)?.kind {
+            (_, TokenKind::Identifier(name)) => {
+                let generics = match iter.peek()?.1 {
                     TokenKind::Symbol(Symbol::Lt) => {
-                        iter.next();
-                        parse_multi_tok(iter, Type::parse, Symbol::Comma, Symbol::Gt)?
+                        iter.take_one();
+                        Type::parse_multi(iter, Symbol::Comma, Symbol::Gt)?
                     }
                     _ => Box::new([]),
                 };
                 ImprimitiveType::Identifier { name, generics }
             }
-            t => return err!(at, "unknown token: {t:?} (while imprimitive type)"),
+            (at, t) => return err!(at, "unknown token: {t:?} (while imprimitive type)"),
         })
     }
 }
 
 impl Parser for GenericArg {
-    fn parse<I: Iterator<Item = Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        let (_, name) = next_tok!(iter, TokenKind::Identifier(id) => id)?;
+        let (_, name) = next!(iter, TokenKind::Identifier(id) => id)?;
 
-        let base = match iter.peek().ok_or_else(AstError::eof)?.tuple() {
+        let base = match iter.peek()? {
             (_, TokenKind::Symbol(Symbol::Colon)) => {
-                iter.next();
+                iter.take_one();
                 Some(Trait::parse(iter)?)
             }
             _ => None,
@@ -95,14 +95,14 @@ impl Parser for GenericArg {
 }
 
 impl Parser for Trait {
-    fn parse<I: Iterator<Item = Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        let (_, name) = next_tok!(iter, TokenKind::Identifier(id) => id)?;
-        let generics = match iter.peek().ok_or_else(AstError::eof)?.kind {
+        let (_, name) = next!(iter, TokenKind::Identifier(id) => id)?;
+        let generics = match iter.peek()?.1 {
             TokenKind::Symbol(Symbol::Lt) => {
-                iter.next();
-                parse_multi_tok(iter, Type::parse, Symbol::Comma, Symbol::Gt)?
+                iter.take_one();
+                Type::parse_multi(iter, Symbol::Comma, Symbol::Gt)?
             }
             _ => Box::new([]),
         };

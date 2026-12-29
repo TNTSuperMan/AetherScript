@@ -2,18 +2,18 @@ use crate::{
     ast::{
         AstError,
         expr::{AssignKind, AssignTarget, Expr, UnaryExprKind},
-        parser::{Parser, parse_multi_tok},
+        parser::Parser,
     },
     err,
     lexer::{Symbol, TokenKind},
-    next_tok,
+    next,
 };
 
 impl Parser for Expr {
-    fn parse<I: Iterator<Item = crate::lexer::Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        let mut expr = match next_tok!(iter)? {
+        let mut expr = match iter.next()? {
             (_, TokenKind::Literal(literal)) => Expr::Literal(literal),
             (_, TokenKind::Identifier(id)) => Expr::Identifier(id),
             (_, TokenKind::Symbol(Symbol::Bang)) => {
@@ -30,37 +30,35 @@ impl Parser for Expr {
             }
             (at, t) => return err!(at, "unknown or unimplemented token: {t:?} (while expr)"),
         };
-        while let Some(tok) = iter.peek() {
-            match tok.kind {
-                TokenKind::Symbol(Symbol::OpenParen) => {
-                    iter.next();
-                    let args =
-                        parse_multi_tok(iter, Expr::parse, Symbol::Comma, Symbol::CloseParen)?;
+        loop {
+            match iter.peek()? {
+                (_, TokenKind::Symbol(Symbol::OpenParen)) => {
+                    iter.take_one();
+                    let args = Expr::parse_multi(iter, Symbol::Comma, Symbol::CloseParen)?;
                     expr = Expr::Call {
                         callee: Box::new(expr),
                         args,
                     };
                 }
-                TokenKind::Symbol(Symbol::Dot) => {
-                    iter.next();
-                    let (_, name) = next_tok!(iter, TokenKind::Identifier(id) => id)?;
+                (_, TokenKind::Symbol(Symbol::Dot)) => {
+                    iter.take_one();
+                    let (_, name) = next!(iter, TokenKind::Identifier(id) => id)?;
                     expr = Expr::Member {
                         object: Box::new(expr),
                         name,
                     };
                 }
-                TokenKind::Symbol(Symbol::OpenBracket) => {
-                    iter.next();
+                (_, TokenKind::Symbol(Symbol::OpenBracket)) => {
+                    iter.take_one();
                     let key = Expr::parse(iter)?;
-                    next_tok!(iter, TokenKind::Symbol(Symbol::CloseBracket) => {})?;
+                    next!(iter, TokenKind::Symbol(Symbol::CloseBracket) => {})?;
                     expr = Expr::Index {
                         array: Box::new(expr),
                         key: Box::new(key),
                     };
                 }
-                TokenKind::Symbol(Symbol::Eq) => {
-                    let at = tok.at;
-                    iter.next();
+                (at, TokenKind::Symbol(Symbol::Eq)) => {
+                    iter.take_one();
                     let value = Expr::parse(iter)?;
                     let target = match expr {
                         Expr::Identifier(id) => AssignTarget::Identifier(id),

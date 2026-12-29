@@ -34,10 +34,4 @@ impl AstError {
     pub fn todo<T>(name: &str) -> Result<T, AstError> {
         err!(usize::MAX, "{name} is todo")
     }
-    pub fn eof() -> AstError {
-        AstError {
-            at: usize::MAX,
-            message: "eof reached during syntax".to_string(),
-        }
-    }
 }

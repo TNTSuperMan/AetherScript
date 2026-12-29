@@ -2,30 +2,29 @@ use crate::{
     ast::{
         AstError,
         func::{Func, FuncArg},
-        parser::{Parser, parse_multi_tok},
+        parser::Parser,
         stmt::Block,
         types::{GenericArg, PrimitiveType, Type},
     },
     err,
     interner::IdentifierId,
     lexer::{Symbol, TokenKind, WordSymbol},
-    next_tok,
+    next,
 };
 
 impl Parser for FuncArg {
-    fn parse<I: Iterator<Item = crate::lexer::Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        let (at, tok) = next_tok!(iter)?;
+        let (at, tok) = iter.next()?;
         let (name, mutable): (IdentifierId, bool) = match tok {
             TokenKind::Identifier(name) => (name, false),
-            TokenKind::WordSymbol(WordSymbol::Mut) => (
-                next_tok!(iter, TokenKind::Identifier(name) => name)?.1,
-                true,
-            ),
+            TokenKind::WordSymbol(WordSymbol::Mut) => {
+                (next!(iter, TokenKind::Identifier(name) => name)?.1, true)
+            }
             _ => return err!(at, "unknown token: {tok:?} (during funcarg)"),
         };
-        next_tok!(iter, TokenKind::Symbol(Symbol::Colon) => {})?;
+        next!(iter, TokenKind::Symbol(Symbol::Colon) => {})?;
 
         Ok(FuncArg {
             mutable,
@@ -36,25 +35,25 @@ impl Parser for FuncArg {
 }
 
 impl Parser for Func {
-    fn parse<I: Iterator<Item = crate::lexer::Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        next_tok!(iter, TokenKind::WordSymbol(WordSymbol::Function) => {})?;
-        let (_, name) = next_tok!(iter, TokenKind::Identifier(name) => name)?;
+        next!(iter, TokenKind::WordSymbol(WordSymbol::Function) => {})?;
+        let (_, name) = next!(iter, TokenKind::Identifier(name) => name)?;
 
-        let generics = match next_tok!(iter)? {
+        let generics = match iter.next()? {
             (_, TokenKind::Symbol(Symbol::OpenParen)) => Box::new([]),
             (_, TokenKind::Symbol(Symbol::Lt)) => {
-                let generics = parse_multi_tok(iter, GenericArg::parse, Symbol::Comma, Symbol::Gt)?;
-                next_tok!(iter, TokenKind::Symbol(Symbol::OpenParen) => {})?;
+                let generics = GenericArg::parse_multi(iter, Symbol::Comma, Symbol::Gt)?;
+                next!(iter, TokenKind::Symbol(Symbol::OpenParen) => {})?;
                 generics
             }
             (at, t) => return err!(at, "unknown token: {t:?} (while func args)"),
         };
 
-        let args = parse_multi_tok(iter, FuncArg::parse, Symbol::Comma, Symbol::CloseParen)?;
+        let args = FuncArg::parse_multi(iter, Symbol::Comma, Symbol::CloseParen)?;
 
-        let return_type = match iter.peek().ok_or_else(AstError::eof)?.tuple() {
+        let return_type = match iter.peek()? {
             (_, TokenKind::Symbol(Symbol::Colon)) => {
                 iter.next();
                 Type::parse(iter)?

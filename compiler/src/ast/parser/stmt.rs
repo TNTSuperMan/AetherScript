@@ -7,38 +7,34 @@ use crate::{
     },
     err,
     lexer::{Symbol, Token, TokenKind, WordSymbol},
-    next_tok,
+    next,
 };
 
 impl Parser for Block {
-    fn parse<I: Iterator<Item = Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        next_tok!(iter, TokenKind::Symbol(Symbol::OpenBrace) => {})?;
+        next!(iter, TokenKind::Symbol(Symbol::OpenBrace) => {})?;
         let mut stmts = vec![];
         loop {
-            if let Some(Token {
-                kind: TokenKind::Symbol(Symbol::CloseBrace),
-                ..
-            }) = iter.peek()
-            {
-                iter.next();
+            if *iter.peek()?.1 == TokenKind::Symbol(Symbol::CloseBrace) {
+                iter.take_one();
                 return Ok(Block {
                     stmts: stmts.into_boxed_slice(),
                     val: None,
                 });
             }
             let stmt = Stmt::parse(iter)?;
-            match iter.peek().ok_or_else(AstError::eof)?.kind {
+            match iter.peek()?.1 {
                 TokenKind::Symbol(Symbol::CloseBrace) if let Stmt::Expr(expr) = stmt => {
-                    iter.next();
+                    iter.take_one();
                     return Ok(Block {
                         stmts: stmts.into_boxed_slice(),
                         val: Some(expr),
                     });
                 }
                 TokenKind::Symbol(Symbol::Semi) => {
-                    iter.next();
+                    iter.take_one();
                     stmts.push(stmt);
                 }
                 _ => stmts.push(stmt),
@@ -48,19 +44,16 @@ impl Parser for Block {
 }
 
 impl Parser for Stmt {
-    fn parse<I: Iterator<Item = Token>>(
-        iter: &mut std::iter::Peekable<I>,
+    fn parse<I: super::helper::LexIter>(
+        iter: &mut super::helper::LexHelper<I>,
     ) -> Result<Self, AstError> {
-        match iter.peek().ok_or_else(AstError::eof)?.kind {
+        match iter.peek()?.1 {
             TokenKind::WordSymbol(WordSymbol::If) => {
                 iter.next();
                 let condition = Expr::parse(iter)?;
                 let then = Block::parse(iter)?;
-                let elses = if iter
-                    .peek()
-                    .is_some_and(|t| t.kind == TokenKind::WordSymbol(WordSymbol::Else))
-                {
-                    iter.next();
+                let elses = if *iter.peek()?.1 == TokenKind::WordSymbol(WordSymbol::Else) {
+                    iter.take_one();
                     Some(Block::parse(iter)?)
                 } else {
                     None
