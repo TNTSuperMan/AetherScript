@@ -18,9 +18,7 @@ impl IdentifierInterner {
         let next_id = IdentifierId(self.literal_map.len() as u32);
         *self.literal_map.entry(literal).or_insert(next_id)
     }
-    pub fn get_id(&self, literal: &String) -> Option<IdentifierId> {
-        self.literal_map.get(literal).copied()
-    }
+    #[allow(unused)] // 今度使う
     pub fn get_name(&self, id: IdentifierId) -> Option<&str> {
         self.literal_map
             .iter()

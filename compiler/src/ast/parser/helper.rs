@@ -66,9 +66,9 @@ pub trait Parser: Sized {
                 continue;
             }
             if sep_tok == end {
-                break Ok(toks.into_boxed_slice());
+                return Ok(toks.into_boxed_slice());
             }
-            break err!(at, "unknown token: {sep_tok:?} (during multi tok)");
+            err!(at, "unknown token: {sep_tok:?} (during multi tok)")
         }
     }
 }

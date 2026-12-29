@@ -22,7 +22,7 @@ impl Parser for FuncArg {
             TokenKind::WordSymbol(WordSymbol::Mut) => {
                 (next!(iter, TokenKind::Identifier(name) => name)?.1, true)
             }
-            _ => return err!(at, "unknown token: {tok:?} (during funcarg)"),
+            _ => err!(at, "unknown token: {tok:?} (during funcarg)"),
         };
         next!(iter, TokenKind::Symbol(Symbol::Colon) => {})?;
 
@@ -48,18 +48,18 @@ impl Parser for Func {
                 next!(iter, TokenKind::Symbol(Symbol::OpenParen) => {})?;
                 generics
             }
-            (at, t) => return err!(at, "unknown token: {t:?} (while func args)"),
+            (at, t) => err!(at, "unknown token: {t:?} (while func args)"),
         };
 
         let args = FuncArg::parse_multi(iter, Symbol::Comma, Symbol::CloseParen)?;
 
         let return_type = match iter.peek()? {
             (_, TokenKind::Symbol(Symbol::Colon)) => {
-                iter.next();
+                iter.take_one();
                 Type::parse(iter)?
             }
             (_, TokenKind::Symbol(Symbol::OpenBrace)) => Type::Primitive(PrimitiveType::None),
-            (at, t) => return err!(at, "unknown token: {t:?} (while func ret type)"),
+            (at, t) => err!(at, "unknown token: {t:?} (while func ret type)"),
         };
 
         Ok(Func {

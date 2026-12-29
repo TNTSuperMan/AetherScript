@@ -28,7 +28,7 @@ impl Parser for Expr {
                     expr: Box::new(Expr::parse(iter)?),
                 });
             }
-            (at, t) => return err!(at, "unknown or unimplemented token: {t:?} (while expr)"),
+            (at, t) => err!(at, "unknown or unimplemented token: {t:?} (while expr)"),
         };
         loop {
             match iter.peek()? {
@@ -64,7 +64,7 @@ impl Parser for Expr {
                         Expr::Identifier(id) => AssignTarget::Identifier(id),
                         Expr::Member { object, name } => AssignTarget::Member { object, name },
                         Expr::Index { array, key } => AssignTarget::Index { array, key },
-                        _ => return err!(at, "cannot assign to {expr:?}"),
+                        _ => err!(at, "cannot assign to {expr:?}"),
                     };
                     return Ok(Expr::Assign {
                         target,
@@ -77,6 +77,5 @@ impl Parser for Expr {
                 }
             }
         }
-        Ok(expr)
     }
 }

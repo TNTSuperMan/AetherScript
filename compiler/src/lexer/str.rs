@@ -6,30 +6,24 @@ pub fn parse_string(
 ) -> Result<String, LexerError> {
     let mut str = String::new();
 
-    while let Some((at, c)) = iter.next() {
+    while let Some((_, c)) = iter.next() {
         match c {
-            '"' => {
-                return Ok(str);
-            }
+            '"' => return Ok(str),
             '\\' => {
-                let ch = match iter
-                    .next()
-                    .ok_or_else(|| LexerError {
-                        at,
-                        message: "eof reached during string".to_string(),
-                    })?
-                    .1
-                {
+                let Some((at, esc)) = iter.next() else {
+                    break;
+                };
+                let ch = match esc {
                     '0' => '\0',
                     'n' => '\n',
                     't' => '\t',
                     'r' => '\r',
                     '"' => '"',
                     '\\' => '\\',
-                    c => {
+                    _ => {
                         return Err(LexerError {
                             at,
-                            message: format!("unknown string escape sequence: {c}"),
+                            message: format!("unknown string escape sequence: {esc}"),
                         });
                     }
                 };

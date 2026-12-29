@@ -22,7 +22,7 @@ fn charat_to_lncol(at: usize, code: &str) -> (usize, usize) {
 #[macro_export]
 macro_rules! err {
     ($at: expr, $($args:tt)*) => {
-        Err($crate::ast::parser::error::AstError { at: $at, message: format!($($args)*) })
+        return Err($crate::ast::parser::error::AstError { at: $at, message: format!($($args)*) })
     };
 }
 

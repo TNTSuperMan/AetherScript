@@ -14,7 +14,7 @@ pub fn parse_to_lexer(
     code: &str,
     interner: &mut IdentifierInterner,
 ) -> Result<Vec<Token>, LexerError> {
-    parser::LexerParser::new(code.chars(), interner).collect()
+    LexerParser::new(code.chars(), interner).collect()
 }
 
 #[derive(Debug, Clone)]

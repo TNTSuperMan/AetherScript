@@ -5,8 +5,7 @@ use crate::{
         parser::Parser,
         stmt::{Block, If, Stmt, While},
     },
-    err,
-    lexer::{Symbol, Token, TokenKind, WordSymbol},
+    lexer::{Symbol, TokenKind, WordSymbol},
     next,
 };
 
@@ -49,7 +48,7 @@ impl Parser for Stmt {
     ) -> Result<Self, AstError> {
         match iter.peek()?.1 {
             TokenKind::WordSymbol(WordSymbol::If) => {
-                iter.next();
+                iter.take_one();
                 let condition = Expr::parse(iter)?;
                 let then = Block::parse(iter)?;
                 let elses = if *iter.peek()?.1 == TokenKind::WordSymbol(WordSymbol::Else) {
@@ -65,7 +64,7 @@ impl Parser for Stmt {
                 }))
             }
             TokenKind::WordSymbol(WordSymbol::While) => {
-                iter.next();
+                iter.take_one();
                 Ok(Stmt::While(While {
                     condition: Expr::parse(iter)?,
                     body: Block::parse(iter)?,

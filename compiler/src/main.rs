@@ -1,10 +1,4 @@
-#![allow(unused)]
-
-use crate::{
-    ast::parse,
-    interner::IdentifierInterner,
-    lexer::{LexerParser, parse_to_lexer},
-};
+use crate::{ast::parse, interner::IdentifierInterner, lexer::parse_to_lexer};
 use std::{io::stdin, process};
 
 mod ast;
@@ -15,8 +9,8 @@ mod lexer;
 fn ast_parse_testcode() {
     let code = include_str!("./test.axs");
     let mut interner = IdentifierInterner::new();
-    let parser = LexerParser::new(code.chars(), &mut interner);
-    let ast = ast::parse(parser.map(|tok| tok.unwrap())).unwrap_or_else(|err| {
+    let parser = lexer::LexerParser::new(code.chars(), &mut interner);
+    ast::parse(parser.map(|tok| tok.unwrap())).unwrap_or_else(|err| {
         let msg = err.to_error_msg(code, "./test.axs");
         panic!("{msg}")
     });

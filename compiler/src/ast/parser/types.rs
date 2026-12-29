@@ -5,7 +5,7 @@ use crate::{
         types::{GenericArg, ImprimitiveType, PrimitiveType, Trait, Type},
     },
     err,
-    lexer::{Symbol, Token, TokenKind, WordSymbol},
+    lexer::{Symbol, TokenKind, WordSymbol},
     next,
 };
 
@@ -30,7 +30,7 @@ impl Parser for Type {
                     WordSymbol::Bool => PrimitiveType::Bool,
                     WordSymbol::Unique => PrimitiveType::Unique,
                     WordSymbol::None => PrimitiveType::None,
-                    _ => return err!(at, "unknown word: {w:?} (while primitive type)"),
+                    _ => err!(at, "unknown word: {w:?} (while primitive type)"),
                 };
                 iter.take_one();
                 Ok(Type::Primitive(pt))
@@ -72,7 +72,7 @@ impl Parser for ImprimitiveType {
                 };
                 ImprimitiveType::Identifier { name, generics }
             }
-            (at, t) => return err!(at, "unknown token: {t:?} (while imprimitive type)"),
+            (at, t) => err!(at, "unknown token: {t:?} (while imprimitive type)"),
         })
     }
 }

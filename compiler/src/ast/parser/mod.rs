@@ -8,9 +8,8 @@ use crate::{
         },
     },
     err,
-    lexer::{Symbol, Token, TokenKind, WordSymbol},
+    lexer::{Token, TokenKind, WordSymbol},
 };
-use std::iter::Peekable;
 
 pub mod error;
 mod expr;

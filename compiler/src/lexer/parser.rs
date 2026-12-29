@@ -80,8 +80,8 @@ pub struct LexerParser<'a, I: Iterator<Item = char>> {
 }
 
 impl<'a, I: Iterator<Item = char>> LexerParser<'a, I> {
-    pub fn new<T: IntoIterator<Item = char, IntoIter = I>>(
-        iter: T,
+    pub fn new(
+        iter: impl IntoIterator<IntoIter = I>,
         interner: &'a mut IdentifierInterner,
     ) -> Self {
         LexerParser {
