@@ -1,7 +1,7 @@
-use crate::{ast::parse, interner::IdentifierInterner, lexer::parse_to_lexer};
-use std::{io::stdin, process};
+use crate::interner::IdentifierInterner;
 
 mod ast;
+mod entry;
 mod interner;
 mod lexer;
 
@@ -17,27 +17,30 @@ fn ast_parse_testcode() {
 }
 
 fn main() {
-    println!("parser playground; input code:");
-
     let mut interner = IdentifierInterner::new();
 
-    for line in stdin()
-        .lines()
-        .map(|l| l.unwrap_or_else(|_| process::exit(0)))
-    {
-        match parse_to_lexer(line.as_str(), &mut interner) {
-            Ok(lex) => {
-                println!("lex: {lex:?}");
-                match parse(lex) {
-                    Ok(ast) => {
-                        println!("ast: {ast:?}");
-                    }
-                    Err(e) => {
-                        eprintln!("{}", e.to_error_msg(&line, "{playground}"))
-                    }
+    let args_own: Vec<String> = std::env::args().collect();
+    let args: Vec<&str> = args_own.iter().skip(1).map(|s| s.as_str()).collect();
+    match args.as_slice() {
+        ["ast", path] => match entry::load_to_mod(path, &mut interner) {
+            Ok(ast) => {
+                println!("{ast:?}")
+            }
+            Err(err) => {
+                eprintln!("{err}")
+            }
+        },
+        ["lex", path] => {
+            let code = std::fs::read_to_string(path).unwrap();
+            match lexer::parse_to_lexer(&code, &mut interner) {
+                Ok(lex) => {
+                    println!("{lex:?}")
+                }
+                Err(err) => {
+                    eprintln!("{}", err.to_error_msg(&code, path))
                 }
             }
-            Err(e) => eprintln!("{}", e.to_error_msg(&line, "{playground}")),
         }
+        _ => {}
     }
 }

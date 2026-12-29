@@ -1,7 +1,5 @@
-use crate::{
-    interner::{IdentifierId, IdentifierInterner},
-    lexer::error::LexerError,
-};
+use crate::interner::{IdentifierId, IdentifierInterner};
+pub use error::LexerError;
 pub use parser::LexerParser;
 
 mod chars_while;
