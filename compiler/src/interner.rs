@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct IdentifierId(usize);
+pub struct IdentifierId(u32);
 
 pub struct IdentifierInterner {
     literal_map: HashMap<String, IdentifierId>,
@@ -14,7 +14,8 @@ impl IdentifierInterner {
         }
     }
     pub fn get_or_insert(&mut self, literal: String) -> IdentifierId {
-        let next_id = IdentifierId(self.literal_map.len());
+        debug_assert!(u32::try_from(self.literal_map.len()).is_ok());
+        let next_id = IdentifierId(self.literal_map.len() as u32);
         *self.literal_map.entry(literal).or_insert(next_id)
     }
     pub fn get_id(&self, literal: &String) -> Option<IdentifierId> {
