@@ -42,8 +42,8 @@ impl Parser for Func {
         next_tok!(iter, TokenKind::WordSymbol(WordSymbol::Function) => {})?;
         let (_, name) = next_tok!(iter, TokenKind::Identifier(name) => name)?;
 
-        let generics: Vec<GenericArg> = match next_tok!(iter)? {
-            (_, TokenKind::Symbol(Symbol::OpenParen)) => vec![],
+        let generics = match next_tok!(iter)? {
+            (_, TokenKind::Symbol(Symbol::OpenParen)) => Box::new([]),
             (_, TokenKind::Symbol(Symbol::Lt)) => {
                 let generics = parse_multi_tok(iter, GenericArg::parse, Symbol::Comma, Symbol::Gt)?;
                 next_tok!(iter, TokenKind::Symbol(Symbol::OpenParen) => {})?;
@@ -64,7 +64,7 @@ impl Parser for Func {
         };
 
         Ok(Func {
-            attributes: vec![],
+            attributes: Box::new([]),
             is_async: false,
             is_unsafe: false,
             name,

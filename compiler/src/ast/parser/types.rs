@@ -68,7 +68,7 @@ impl Parser for ImprimitiveType {
                         iter.next();
                         parse_multi_tok(iter, Type::parse, Symbol::Comma, Symbol::Gt)?
                     }
-                    _ => vec![],
+                    _ => Box::new([]),
                 };
                 ImprimitiveType::Identifier { name, generics }
             }
@@ -104,7 +104,7 @@ impl Parser for Trait {
                 iter.next();
                 parse_multi_tok(iter, Type::parse, Symbol::Comma, Symbol::Gt)?
             }
-            _ => vec![],
+            _ => Box::new([]),
         };
         Ok(Trait { name, generics })
     }

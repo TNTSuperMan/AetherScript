@@ -6,7 +6,7 @@ pub enum Expr {
     Literal(Literal),
     Call {
         callee: Box<Expr>,
-        args: Vec<Expr>,
+        args: Box<[Expr]>,
     },
     Unary {
         kind: UnaryExprKind,

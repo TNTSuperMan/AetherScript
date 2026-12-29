@@ -16,7 +16,7 @@ pub mod types;
 
 #[derive(Clone, Debug)]
 pub struct Module {
-    pub statements: Vec<ModuleStatement>,
+    pub statements: Box<[ModuleStatement]>,
 }
 
 #[derive(Clone, Debug)]

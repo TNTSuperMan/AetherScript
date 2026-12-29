@@ -20,14 +20,14 @@ fn parse_multi_tok<I: Iterator<Item = Token>, T>(
     mut f: impl FnMut(&mut Peekable<I>) -> Result<T, AstError>,
     sep: Symbol,
     end: Symbol,
-) -> Result<Vec<T>, AstError> {
+) -> Result<Box<[T]>, AstError> {
     let sep = TokenKind::Symbol(sep);
     let end = TokenKind::Symbol(end);
     let mut toks = vec![];
 
     if iter.peek().ok_or_else(AstError::eof)?.kind == end {
         iter.next();
-        Ok(toks)
+        Ok(toks.into_boxed_slice())
     } else {
         loop {
             toks.push(f(iter)?);
@@ -36,7 +36,7 @@ fn parse_multi_tok<I: Iterator<Item = Token>, T>(
                 continue;
             }
             if sep_tok.kind == end {
-                break Ok(toks);
+                break Ok(toks.into_boxed_slice());
             }
             break err!(
                 sep_tok.at,
@@ -81,7 +81,9 @@ pub fn parse<I: IntoIterator<Item = Token>>(iter: I) -> Result<Module, AstError>
     while iter.peek().is_some() {
         statements.push(ModuleStatement::parse(&mut iter)?);
     }
-    Ok(Module { statements })
+    Ok(Module {
+        statements: statements.into_boxed_slice(),
+    })
 }
 
 impl Parser for ModuleStatement {

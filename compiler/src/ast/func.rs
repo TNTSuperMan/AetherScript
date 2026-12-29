@@ -8,13 +8,13 @@ use crate::{
 
 #[derive(Clone, Debug)]
 pub struct Func {
-    pub attributes: Vec<FuncAttr>,
+    pub attributes: Box<[FuncAttr]>,
     pub is_async: bool,
     pub is_unsafe: bool,
     pub name: IdentifierId,
-    pub generics: Vec<GenericArg>,
+    pub generics: Box<[GenericArg]>,
     pub self_arg: Option<bool>,
-    pub args: Vec<FuncArg>,
+    pub args: Box<[FuncArg]>,
     pub return_type: Type,
     pub body: Block,
 }

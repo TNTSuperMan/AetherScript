@@ -23,14 +23,17 @@ impl Parser for Block {
             }) = iter.peek()
             {
                 iter.next();
-                return Ok(Block { stmts, val: None });
+                return Ok(Block {
+                    stmts: stmts.into_boxed_slice(),
+                    val: None,
+                });
             }
             let stmt = Stmt::parse(iter)?;
             match iter.peek().ok_or_else(AstError::eof)?.kind {
                 TokenKind::Symbol(Symbol::CloseBrace) if let Stmt::Expr(expr) = stmt => {
                     iter.next();
                     return Ok(Block {
-                        stmts,
+                        stmts: stmts.into_boxed_slice(),
                         val: Some(expr),
                     });
                 }

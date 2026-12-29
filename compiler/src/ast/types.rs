@@ -20,10 +20,10 @@ pub enum PrimitiveType {
 #[derive(Clone, Debug)]
 pub enum ImprimitiveType {
     Array(Box<Type>),
-    Tuple(Vec<Type>),
+    Tuple(Box<[Type]>),
     Identifier {
         name: IdentifierId,
-        generics: Vec<Type>,
+        generics: Box<[Type]>,
     },
 }
 
@@ -36,5 +36,5 @@ pub struct GenericArg {
 #[derive(Clone, Debug)]
 pub struct Trait {
     pub name: IdentifierId,
-    pub generics: Vec<Type>,
+    pub generics: Box<[Type]>,
 }
