@@ -23,7 +23,6 @@ impl IdentifierInterner {
     pub fn get_name(&self, id: IdentifierId) -> Option<&str> {
         self.literal_map
             .iter()
-            .find(|(_, v)| **v == id)
-            .map(|(k, _)| k.as_str())
+            .find_map(|(k, v)| if *v == id { Some(k.as_str()) } else { None })
     }
 }
