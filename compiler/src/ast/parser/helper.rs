@@ -55,21 +55,20 @@ pub trait Parser: Sized {
         let end = TokenKind::Symbol(end);
         let mut toks = vec![];
 
-        if *iter.peek()?.1 == end {
-            iter.take_one();
-            Ok(toks.into_boxed_slice())
-        } else {
-            loop {
-                toks.push(Self::parse(iter)?);
-                let (at, sep_tok) = iter.next()?;
-                if sep_tok == sep {
-                    continue;
-                }
-                if sep_tok == end {
-                    break Ok(toks.into_boxed_slice());
-                }
-                break err!(at, "unknown token: {sep_tok:?} (during multi tok)");
+        loop {
+            if *iter.peek()?.1 == end {
+                iter.take_one();
+                return Ok(toks.into_boxed_slice());
             }
+            toks.push(Self::parse(iter)?);
+            let (at, sep_tok) = iter.next()?;
+            if sep_tok == sep {
+                continue;
+            }
+            if sep_tok == end {
+                break Ok(toks.into_boxed_slice());
+            }
+            break err!(at, "unknown token: {sep_tok:?} (during multi tok)");
         }
     }
 }
