@@ -8,7 +8,7 @@ fn charat_to_lncol(at: usize, code: &str) -> (usize, usize) {
     let mut lines = 1usize;
     let mut cols = 1usize;
 
-    for (c, _) in code.chars().zip(0..at) {
+    for c in code.chars().take(at) {
         if c == '\n' {
             lines += 1;
             cols = 1;
