@@ -54,6 +54,10 @@ pub fn try_iter_to_num(
                 iter.next();
                 2
             }
+            'n' => {
+                iter.next();
+                return Ok(NumlikeTok::Bigint("0".to_string()));
+            }
             _ if c.is_ascii_digit() => {
                 eprintln!(
                     "warn: javascript-like octet syntax(e.g. `0547`) is not supported, parses as decimal"
@@ -121,7 +125,10 @@ pub fn try_iter_to_num(
                 }
             })?))
         }
-        Some((_, 'n')) => Ok(NumlikeTok::Bigint(int)),
+        Some((_, 'n')) => {
+            iter.next();
+            Ok(NumlikeTok::Bigint(int))
+        }
         Some((i, _)) => match i32::from_str_radix(&int, radix) {
             Ok(n) => Ok(NumlikeTok::Smi(n)),
             Err(e) => Err(LexerError {
