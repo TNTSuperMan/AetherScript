@@ -58,34 +58,32 @@ fn try_binary_symbol_op(
         }
         _ => None,
     };
-    if *iter.peek()?.1 == TokenKind::Symbol(Symbol::Eq) {
+    let expr = if *iter.peek()?.1 == TokenKind::Symbol(Symbol::Eq) {
         iter.take_one();
-        if *iter.peek()?.1 != TokenKind::Symbol(Symbol::Eq) {
-            // ==は下のフローに流す
-            let Some(assignable) = assignable else {
-                err!(at, "{op:?} is not assignable op")
-            };
-            return Ok(Expr::Assign {
-                target: expr_to_target(expr, at)?,
-                value: Box::new(Expr::parse(iter)?),
-                kind: AssignKind::Assignable(assignable),
-            });
+        let Some(assignable) = assignable else {
+            err!(at, "{op:?} is not assignable op")
+        };
+        Expr::Assign {
+            target: expr_to_target(expr, at)?,
+            value: Box::new(Expr::parse(iter)?),
+            kind: AssignKind::Assignable(assignable),
         }
-    }
-    Ok(Expr::Binary {
-        kind: if let Some(assignable) = assignable {
-            BinaryExprKind::Assignable(assignable)
-        } else {
-            match op {
-                Symbol::Eq => BinaryExprKind::Eq,
-                Symbol::Lt => BinaryExprKind::Lt,
-                Symbol::Gt => BinaryExprKind::Gt,
-                _ => err!(at, "unknown symbol: {op:?}"),
-            }
-        },
-        lhs: Box::new(expr),
-        rhs: Box::new(Expr::parse(iter)?),
-    })
+    } else {
+        Expr::Binary {
+            kind: if let Some(assignable) = assignable {
+                BinaryExprKind::Assignable(assignable)
+            } else {
+                match op {
+                    Symbol::Lt => BinaryExprKind::Lt,
+                    Symbol::Gt => BinaryExprKind::Gt,
+                    _ => err!(at, "unknown symbol: {op:?}"),
+                }
+            },
+            lhs: Box::new(expr),
+            rhs: Box::new(Expr::parse(iter)?),
+        }
+    };
+    Ok(expr)
 }
 
 impl Parser for Expr {
@@ -139,11 +137,20 @@ impl Parser for Expr {
                     }
                     Symbol::Eq => {
                         iter.take_one();
-                        return Ok(Expr::Assign {
-                            target: expr_to_target(expr, at)?,
-                            value: Box::new(Expr::parse(iter)?),
-                            kind: AssignKind::Normal,
-                        });
+                        if *iter.peek()?.1 == TokenKind::Symbol(Symbol::Eq) {
+                            iter.take_one();
+                            return Ok(Expr::Binary {
+                                kind: BinaryExprKind::Eq,
+                                lhs: Box::new(expr),
+                                rhs: Box::new(Expr::parse(iter)?),
+                            });
+                        } else {
+                            return Ok(Expr::Assign {
+                                target: expr_to_target(expr, at)?,
+                                value: Box::new(Expr::parse(iter)?),
+                                kind: AssignKind::Normal,
+                            });
+                        }
                     }
                     Symbol::Plus
                     | Symbol::Minus
