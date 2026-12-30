@@ -68,7 +68,7 @@ pub enum WordSymbol {
     None,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Symbol {
     Semi,         // ;
     Comma,        // ,

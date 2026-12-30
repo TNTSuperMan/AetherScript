@@ -16,8 +16,8 @@ fn main<
     }
     while !c[0] {
         c[0] = 3.14;
-        c = c.next(~1);
-        c.next = todo();
+        c &&= c.next(~1 > 0);
+        c.next += todo() && a;
     }
     c[0]
 }

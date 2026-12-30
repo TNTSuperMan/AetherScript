@@ -48,6 +48,7 @@ pub enum AssignTarget {
 #[derive(Clone, Debug)]
 pub enum AssignKind {
     Normal,
+    Assignable(AssignableOp),
 }
 
 #[derive(Clone, Debug)]
@@ -57,7 +58,7 @@ pub enum UnaryExprKind {
 }
 
 #[derive(Clone, Debug)]
-pub enum BinaryExprKind {
+pub enum AssignableOp {
     Add,
     Sub,
     Mul,
@@ -68,8 +69,14 @@ pub enum BinaryExprKind {
     BitXor,
     BoolOr,
     BoolAnd,
-    BolXor,
+    BoolXor,
+}
+
+#[derive(Clone, Debug)]
+pub enum BinaryExprKind {
+    Assignable(AssignableOp),
     Eq,
     Lt,
     Gt,
+    // todo: <=, >=
 }
