@@ -1,4 +1,5 @@
 # aetherscript
+
 aetherscriptは仮名です  
 AltJSつくります  
 てきとうです  

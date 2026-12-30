@@ -1,11 +1,13 @@
 # AetherScript
 
 ## Vision
+
 - AltJS (source-to-source compiler targeting JavaScript) that empowers you to write JavaScript more safely and robustly
 - Rust-like syntax (no borrow checker)
 - Track side effect for optimize
 
 ## Code
+
 ```
 // inline comment
 /*
@@ -63,7 +65,9 @@ impl<T: Clone> Clone for Option<T> {
 ## Types
 
 ### Primitive
+
 Can't create direct mutable reference, requires Box
+
 - smi
 - float
 - bigint
@@ -73,7 +77,9 @@ Can't create direct mutable reference, requires Box
 - unique (symbol)
 
 ### Object
+
 Can create direct mutable reference
+
 - \[T\] (array)
 - instance
   - struct
@@ -84,6 +90,7 @@ Can create direct mutable reference
 - tuple
 
 ## Function attributes
+
 ```
 #[inline(always)]
 #[inline(auto)]
